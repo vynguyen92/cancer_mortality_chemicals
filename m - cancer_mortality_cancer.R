@@ -167,7 +167,8 @@ nhanes_merged <- merge_dataset_together(list("mortality" = mortality_clean
                                              , "demographics" = demographics_clean
                                              , "questionnaire" = questionnaire_clean
                                              , "response" = response_clean
-                                             , "chemicals" = chemicals_clean))
+                                             , "chemicals" = chemicals_clean)
+                                        , df_covariates_lit)
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  Obtain population statistics  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
