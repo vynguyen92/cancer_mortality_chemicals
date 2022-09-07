@@ -160,6 +160,8 @@ df_dictionary <- create_dictionary(list_dataset = list("mortality" = mortality_c
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  Merge Datasets Together  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
 
+df_covariates_lit <- read_excel("covariates_for_voe.xlsx")
+
 nhanes_merged <- merge_dataset_together(list("mortality" = mortality_clean
                                              , "dietary" = dietary_clean
                                              , "demographics" = demographics_clean
