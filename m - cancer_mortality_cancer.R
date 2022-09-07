@@ -175,7 +175,8 @@ nhanes_merged <- merge_dataset_together(list("mortality" = mortality_clean
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
 
 count_chemicals_covariates(nhanes_merged
-                            , df_dictionary)
+                           , df_covariates_lit
+                           , df_dictionary)
 
 calculate_counts_chemicals(chemicals_clean
                            , df_dictionary)
