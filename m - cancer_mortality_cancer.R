@@ -163,17 +163,27 @@ df_dictionary <- create_dictionary(list_dataset = list("mortality" = mortality_c
 library(readxl)
 df_covariates_initial <- read_excel("covariates_for_voe_initial.xlsx")
 
-nhanes_merged <- merge_dataset_together(list("mortality" = mortality_clean
-                                             , "dietary" = dietary_clean
-                                             , "demographics" = demographics_clean
-                                             , "questionnaire" = questionnaire_clean
-                                             , "response" = response_clean
-                                             , "chemicals" = chemicals_clean)
-                                        , df_covariates_initial)
+nhanes_merged_women <- merge_dataset_together(list("mortality" = mortality_clean
+                                                   , "dietary" = dietary_clean
+                                                   , "demographics" = demographics_clean
+                                                   , "questionnaire" = questionnaire_clean
+                                                   , "response" = response_clean
+                                                   , "chemicals" = chemicals_clean)
+                                              , df_covariates_initial)
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  Obtain population statistics  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+
+df_num_covariates_cancer_mort <- count_covariates_with_cancer_mort(dataset_merged = nhanes_merged_women
+                                                                   , dataset_covariates = df_covariates_initial
+                                                                   , dataset_dictionary = df_dictionary
+                                                                   , cancer_mort_variable = "VNCANCERMOR")
+
+df_univariate_covariates_cancer_mort <- run_univariate_regressions(dataset_merged = nhanes_merged_women
+                                                                   , dataset_covariates = df_covariates_initial
+                                                                   , dataset_dictionary = df_dictionary
+                                                                   , cancer_mort_variable = "VNCANCERMOR")
 
 count_chemicals_covariates(nhanes_merged
                            , df_covariates_lit
@@ -182,4 +192,3 @@ count_chemicals_covariates(nhanes_merged
 calculate_counts_chemicals(chemicals_clean
                            , df_dictionary)
 
-calculate_counts_covariates()
