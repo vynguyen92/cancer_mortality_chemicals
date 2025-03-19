@@ -8,6 +8,8 @@ merge_dataset_together <- function(list_dataset
   
   num_datasets <- length(list_dataset)
   
+  list_dataframes <- list()
+  
   for(i in seq(num_datasets))
   {
     name_i <- name_dataset[i]
@@ -44,12 +46,12 @@ merge_dataset_together <- function(list_dataset
       
       relevant_codenames <- dataframe_covariates %>%
         filter(in_dataset == name_i) %>%
-        drop_na(variable_codename_use) %>%
         pull(variable_codename_use) %>%
         append(c("SEQN"
                  , "SEQN_new")
                , .)
-      
+      # print(relevant_codenames)
+
       if(name_i == "dietary")
       {
         dataset_i <- dataset_i %>%
@@ -60,27 +62,25 @@ merge_dataset_together <- function(list_dataset
         select(all_of(relevant_codenames))
       # print(colnames(dataset_i_updated))
       
-      
-      
     }
     
-    list_dataset[[name_i]] <- dataset_i_updated
+    list_dataframes[[name_i]] <- dataset_i_updated
   }
-  
-  joining_by_common_columns <- function(x, y)
-  {
-    common_columns <- intersect(colnames(x)
-                                , colnames(y))
+  print(names(list_dataframes))
+  # joining_by_common_columns <- function(x, y)
+  # {
+  #   common_columns <- intersect(colnames(x)
+  #                               , colnames(y))
+  # 
+  #   dataset_merged <- left_join(x
+  #                               , y
+  #                               , by = common_columns)
+  # 
+  #   return(dataset_merged)
+  # }
 
-    dataset_merged <- left_join(x
-                                , y
-                                , by = common_columns)
-
-    return(dataset_merged)
-  }
-
-  dataset_merged_final <- list_dataset %>%
-    reduce(joining_by_common_columns)
+  dataset_merged_final <- list_dataframes %>%
+    reduce(full_join)
 
   return(dataset_merged_final)
 }
