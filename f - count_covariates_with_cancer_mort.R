@@ -59,7 +59,7 @@ count_covariates_with_cancer_mort <- function(dataset_merged
         , subset_merged) %>%
     bind_rows %>%
     left_join(.
-              , dataset_dictionary %>%
+              , dataset_covariates %>%
                 select(variable_codename_use
                        , variable_description_use) %>%
                 unique(.) %>%

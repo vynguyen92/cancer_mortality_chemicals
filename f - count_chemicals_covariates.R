@@ -1,64 +1,65 @@
 count_chemicals_covariates <- function(dataset_merged
-                                       , dataset_covariates
+                                       , df_chemicals_original
+                                       , outcome_variables
+                                       , vector_covariates
                                        , dataset_dictionary)
 {
   library(sjlabelled)
   library(tidyverse)
   
-  covariates <- dataset_covariates %>%
-    drop_na(variable_codename_use) %>%
-    pull(variable_codename_use)
-  # print(covariates)
-  
-  chemicals <- dataset_dictionary %>%
-    filter(in_dataset == "chemicals") %>%
-    filter(!(variable_codename_use %in% c("SEQN"  
-                                          , "SEQN_new"   
-                                          , "SDDSRVYR"))) %>%
-    pull(variable_codename_use)
+  chemicals <- colnames(df_chemicals_original) %>%
+    intersect(.
+              , colnames(dataset_merged)) %>%
+    .[!(. %in% c("SEQN", "SEQN_new", "SDDSRVYR"))]
   # print(chemicals)
+  # View(chemicals)
   
   subset_merged <- dataset_merged %>%
-    select(all_of(covariates)
+    select(all_of(vector_covariates)
+           , all_of(outcome_variables)
            , all_of(chemicals))
-  
-  count_num_measurements <- function(x)
+
+  count_num_measurements <- function(x
+                                     , dataset_merged)
   {
-    
-    name_i <- get_label(x)
-    
-    num_measurements <- sum(!is.na(x))
-    
-    df_chem_cycles <- data.frame(measurements = x
-                                 , SDDSRVYR = subset_merged$SDDSRVYR) %>%
+    codename_i <- x
+    print(codename_i)
+
+    subset_chem_covariates <- dataset_merged %>%
+      select(all_of(codename_i)
+             , all_of(outcome_variables)
+             , all_of(vector_covariates)) %>%
       na.omit(.)
-    # View(df_chem_cycles)
     
-    cycles_unique <- unique(df_chem_cycles$SDDSRVYR) %>%
-      sort(.)
+    name_i <- get_label(dataset_merged[,codename_i])
+    # print(name_i)
+    
+    num_measurements <- nrow(subset_chem_covariates)
+
+    cycles_unique <- unique(subset_chem_covariates$SDDSRVYR) %>%
+      sort(.) 
     # print(cycles_unique)
-    
+
     num_cycles <- length(cycles_unique)
-    
+    # print(num_cycles)
+
     cycles_unique_string <- toString(cycles_unique)
+
+    df_stats <- data.frame("variable_codename_use" = codename_i
+                           , "variable_description_use" = name_i
+                           , "num_measurements" = num_measurements
+                           , "cycles_unique" = cycles_unique_string
+                           , "num_cycles" = num_cycles)
     
-    return(list("variable_description_use" = name_i
-                , "num_measurements" = num_measurements
-                , "cycles_unique" = cycles_unique_string
-                , "num_cycles" = num_cycles))
+    return(df_stats)
   }
-  
-  list_statistics <- subset_merged %>%
+
+  df_statistics <- chemicals %>%
     map(.
-        , count_num_measurements) #%>%
-    # bind_rows
-  
-  codenames_df_stats <- names(list_statistics)
-  
-  df_statistics <- list_statistics %>%
-    bind_rows %>%
-    mutate(variable_codename_use = codenames_df_stats) %>%
-    relocate(variable_codename_use)
-  
-  View(df_statistics)
+        , count_num_measurements
+        , dataset_merged) %>%
+    bind_rows
+  # View(df_statistics)
+
+  return(df_statistics)
 }

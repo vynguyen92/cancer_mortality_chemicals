@@ -2,7 +2,7 @@
 ################################  MAIN SCRIPT - FORMING NHANES MERGED DATASET  ##############################
 #############################################################################################################
 
-working_directory <- "/Users/vynguyen/Dropbox (University of Michigan)/Postdoc/NHANES Datasets/1988-2018"
+working_directory <- "/Users/vynguyen/Dropbox/Mac/Documents/GitHub/cancer_mortality_chemicals"
 
 setwd(working_directory)
 
@@ -172,22 +172,83 @@ nhanes_merged_women <- merge_dataset_together(list("mortality" = mortality_clean
                                               , df_covariates_initial)
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  Obtain population statistics  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  Identify potential confounders  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
 
 df_num_covariates_cancer_mort <- count_covariates_with_cancer_mort(dataset_merged = nhanes_merged_women
                                                                    , dataset_covariates = df_covariates_initial
                                                                    , dataset_dictionary = df_dictionary
-                                                                   , cancer_mort_variable = "VNCANCERMOR")
+                                                                   , cancer_mort_variable = c("VNCANCERMOR"
+                                                                                              , "PERMTH_INT"))
 
-df_univariate_covariates_cancer_mort <- run_univariate_regressions(dataset_merged = nhanes_merged_women
-                                                                   , dataset_covariates = df_covariates_initial
-                                                                   , dataset_dictionary = df_dictionary
-                                                                   , cancer_mort_variable = "VNCANCERMOR")
+list_univariate_covariates_cancer_mort <- run_univariate_regressions_all_confounders(dataset_merged = nhanes_merged_women
+                                                                                   , dataset_covariates = df_covariates_initial
+                                                                                   , dataset_dictionary = df_dictionary
+                                                                                   , cancer_mort_variable = c("VNCANCERMOR"
+                                                                                                              , "PERMTH_INT"))
 
-count_chemicals_covariates(nhanes_merged
-                           , df_covariates_lit
-                           , df_dictionary)
+list_adjusted_covariates_cancer_mort <- run_regressions_all_confounders(dataset_merged = nhanes_merged_women
+                                                                        , dataset_covariates = df_covariates_initial
+                                                                        , vector_confounders = c("RIDAGEYR"
+                                                                                                 , "RIDRETH1")
+                                                                        , dataset_dictionary = df_dictionary
+                                                                        , cancer_mort_variable = c("VNCANCERMOR"
+                                                                                                   , "PERMTH_INT"))
+
+df_covariates_finalizing <- read_excel("covariates_for_voe_initial.xlsx")
+
+list_full_model_covariates_cancer_mort <- run_full_model_selected_confounders(dataset_merged = nhanes_merged_women
+                                                                              , dataset_covariates = df_covariates_finalizing
+                                                                              , dataset_dictionary = df_dictionary
+                                                                              , cancer_mort_variable = c("VNCANCERMOR"
+                                                                                                         , "PERMTH_INT"))
+
+
+stairway_plot(list_regression = list_univariate_covariates_cancer_mort
+              , dataset_merged = nhanes_merged_women
+              , outcome_variables = c("VNCANCERMOR"
+                                      , "PERMTH_INT")
+              , current_directory = working_directory
+              , name_of_folder = "Stairway Plots Univariate - Potential Covariates & Cancer Mortality")
+
+
+stairway_plot(list_regression = list_adjusted_covariates_cancer_mort
+              , dataset_merged = nhanes_merged_women
+              , outcome_variables = c("VNCANCERMOR"
+                                      , "PERMTH_INT")
+              , vector_confounders = c("RIDAGEYR"
+                                       , "RIDRETH1")
+              , current_directory = working_directory
+              , name_of_folder = "Stairway Plots Adjusted - Potential Covariates & Cancer Mortality")
+
+stairway_plot(list_regression = list_adjusted_covariates_cancer_mort
+              , dataset_merged = nhanes_merged_women
+              , outcome_variables = c("VNCANCERMOR"
+                                      , "PERMTH_INT")
+              , vector_confounders = c("RIDAGEYR"
+                                       , "RIDRETH1")
+              , current_directory = working_directory
+              , name_of_folder = "Stairway Plots log10 Adjusted - Potential Covariates & Cancer Mortality")
+
+setwd(working_directory)
+assortment_plots(list_regression = list_full_model_covariates_cancer_mort
+                 , dataset_merged = nhanes_merged_women
+                 , outcome_variables = c("VNCANCERMOR"
+                                         , "PERMTH_INT")
+                 , vector_confounders = df_covariates_finalizing %>%
+                   filter(include_for_voe == "yes") %>%
+                   pull(variable_codename_use)
+                 , current_directory = working_directory
+                 , name_of_folder = "Assortment Plot Fully Adjusted - Potential Covariates & Cancer Mortality")
+
+df_chemical_covariates_counts <- count_chemicals_covariates(dataset_merged = nhanes_merged_women
+                                                            , df_chemicals_original = chemicals_clean
+                                                            , outcome_variables = c("VNCANCERMOR"
+                                                                                    , "PERMTH_INT")
+                                                            , vector_covariates = df_covariates_finalizing %>%
+                                                              filter(include_for_voe == "yes") %>%
+                                                              pull(variable_codename_use)
+                                                            , dataset_dictionary = df_dictionary)
 
 calculate_counts_chemicals(chemicals_clean
                            , df_dictionary)
