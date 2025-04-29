@@ -245,7 +245,7 @@ assortment_plots(list_regression = list_full_model_covariates_cancer_mort
 #~~~~~~~~~~~~~~~~~~~~~~~  Include chemicals based on high detection frequency  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
 
-df_chemical_covariates_counts_test <- count_chemicals_covariates(dataset_merged = nhanes_merged_women
+df_chemical_covariates_counts <- count_chemicals_covariates(dataset_merged = nhanes_merged_women
                                                             , df_chemicals_original = chemicals_clean
                                                             , outcome_variables = c("VNCANCERMOR"
                                                                                     , "PERMTH_INT")
@@ -266,10 +266,18 @@ vector_included_covariates <- df_covariates_finalizing %>%
 vector_included_chemicals <- df_included_chemicals %>%
   pull(variable_codename_use)
 
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~~~~~~~~~~  Create subset with relevant chemicals and covariates  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+
 subset_nhanes_merged_women <- include_relevant_chem_and_covariates(dataset_merged = nhanes_merged_women
                                                                    , outcome_variables = c("VNCANCERMOR"
                                                                                              , "PERMTH_INT")
                                                                    , vector_covariates = vector_included_covariates
                                                                    , vector_chemicals = vector_included_chemicals)
 
-df_counts_in_99th_perc_chem <- count_participants_in_percentile_chem()
+df_counts_by_percentiles <- count_participants_in_percentile_chem(dataset_merged = subset_nhanes_merged_women
+                                                                  , outcome_variables = c("VNCANCERMOR"
+                                                                                          , "PERMTH_INT")
+                                                                  , vector_covariates = vector_included_covariates
+                                                                  , vector_chemicals = vector_included_chemicals)

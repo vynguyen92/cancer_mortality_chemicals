@@ -11,7 +11,8 @@ include_relevant_chem_and_covariates <- function(dataset_merged
     unique(.)
   
   subset_merged <- dataset_merged %>%
-    select(all_of(relevant_colnames))
+    select(all_of(relevant_colnames)) %>%
+    mutate(SDDSRVYR = as.character(SDDSRVYR))
   
   return(subset_merged)
 }
