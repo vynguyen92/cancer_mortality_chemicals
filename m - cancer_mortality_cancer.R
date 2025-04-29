@@ -248,7 +248,9 @@ df_chemical_covariates_counts_test <- count_chemicals_covariates(dataset_merged 
                                                             , vector_covariates = df_covariates_finalizing %>%
                                                               filter(include_for_voe == "yes") %>%
                                                               pull(variable_codename_use)
-                                                            , dataset_dictionary = df_dictionary)
+                                                            , dataset_dictionary = df_dictionary
+                                                            , dataset_chem_comments = comments_clean
+                                                            , dataset_chem_codenames_comments = list_master_files$Chemicals)
 
 
 calculate_counts_chemicals(chemicals_clean
