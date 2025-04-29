@@ -228,7 +228,7 @@ count_chemicals_covariates <- function(dataset_merged
                        , chemical_family_shorten) %>%
                 unique(.)
               , by = "variable_codename_use")
-  View(df_statistics)
+  # View(df_statistics)
 
   return(df_statistics)
 }
