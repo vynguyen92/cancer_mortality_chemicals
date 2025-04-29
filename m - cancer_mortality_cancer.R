@@ -241,6 +241,10 @@ assortment_plots(list_regression = list_full_model_covariates_cancer_mort
                  , current_directory = working_directory
                  , name_of_folder = "Assortment Plot Fully Adjusted - Potential Covariates & Cancer Mortality")
 
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~~~~~~~~~~  Include chemicals based on high detection frequency  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+
 df_chemical_covariates_counts_test <- count_chemicals_covariates(dataset_merged = nhanes_merged_women
                                                             , df_chemicals_original = chemicals_clean
                                                             , outcome_variables = c("VNCANCERMOR"
@@ -255,6 +259,17 @@ df_chemical_covariates_counts_test <- count_chemicals_covariates(dataset_merged 
 df_included_chemicals <- include_chem_based_on_detection_freq(df_stats = df_chemical_covariates_counts
                                                               , threshold = 50)
 
-calculate_counts_chemicals(chemicals_clean
-                           , df_dictionary)
+vector_included_covariates <- df_covariates_finalizing %>%
+  filter(include_for_voe == "yes") %>%
+  pull(variable_codename_use)
 
+vector_included_chemicals <- df_included_chemicals %>%
+  pull(variable_codename_use)
+
+subset_nhanes_merged_women <- include_relevant_chem_and_covariates(dataset_merged = nhanes_merged_women
+                                                                   , outcome_variables = c("VNCANCERMOR"
+                                                                                             , "PERMTH_INT")
+                                                                   , vector_covariates = vector_included_covariates
+                                                                   , vector_chemicals = vector_included_chemicals)
+
+df_counts_in_99th_perc_chem <- count_participants_in_percentile_chem()
