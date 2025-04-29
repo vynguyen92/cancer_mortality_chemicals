@@ -205,7 +205,7 @@ count_chemicals_covariates <- function(dataset_merged
                            , "range_hazard_ratios" = range_hazard_ratios %>%
                              toString(.)) %>%
       mutate(perc_above_lod = num_participants_above_lod/num_measurements*100
-             , perc_below_low = num_participants_below_lod/num_measurements*100) %>%
+             , perc_below_lod = num_participants_below_lod/num_measurements*100) %>%
       mutate(power = power_calculations %>%
                toString(.)) %>%
       mutate(hazard_ratio_at_least_80_power = hazard_ratio_at_least_80_power) %>%
