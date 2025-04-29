@@ -220,7 +220,14 @@ count_chemicals_covariates <- function(dataset_merged
     map(.
         , count_num_measurements
         , dataset_merged) %>%
-    bind_rows
+    bind_rows %>%
+    left_join(.
+              , dataset_chem_codenames_comments %>%
+                select(variable_codename_use
+                       , chemical_family
+                       , chemical_family_shorten) %>%
+                unique(.)
+              , by = "variable_codename_use")
   View(df_statistics)
 
   return(df_statistics)

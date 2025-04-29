@@ -241,7 +241,7 @@ assortment_plots(list_regression = list_full_model_covariates_cancer_mort
                  , current_directory = working_directory
                  , name_of_folder = "Assortment Plot Fully Adjusted - Potential Covariates & Cancer Mortality")
 
-df_chemical_covariates_counts <- count_chemicals_covariates(dataset_merged = nhanes_merged_women
+df_chemical_covariates_counts_test <- count_chemicals_covariates(dataset_merged = nhanes_merged_women
                                                             , df_chemicals_original = chemicals_clean
                                                             , outcome_variables = c("VNCANCERMOR"
                                                                                     , "PERMTH_INT")
@@ -252,6 +252,8 @@ df_chemical_covariates_counts <- count_chemicals_covariates(dataset_merged = nha
                                                             , dataset_chem_comments = comments_clean
                                                             , dataset_chem_codenames_comments = list_master_files$Chemicals)
 
+df_included_chemicals <- include_chem_based_on_detection_freq(df_stats = df_chemical_covariates_counts
+                                                              , threshold = 50)
 
 calculate_counts_chemicals(chemicals_clean
                            , df_dictionary)
