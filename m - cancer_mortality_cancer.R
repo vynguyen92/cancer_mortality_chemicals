@@ -281,3 +281,23 @@ df_counts_by_percentiles <- count_participants_in_percentile_chem(dataset_merged
                                                                                           , "PERMTH_INT")
                                                                   , vector_covariates = vector_included_covariates
                                                                   , vector_chemicals = vector_included_chemicals)
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  Test VoE Pipeline with Methyl Paraben  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+
+type_models <- c("linear"
+                 , "novemtiles"
+                 , "splines")
+
+distribution_restrictions <- c("00_100"
+                               , "00_99")
+
+df_cancer_mort_chem_full_models <- run_full_model_chemicals(dataset_merged = subset_nhanes_merged_women
+                                                            , outcome_variables = c("VNCANCERMOR"
+                                                                                    , "PERMTH_INT")
+                                                            , vector_covariates = vector_included_covariates
+                                                            , vector_chemicals = "URXMPB"
+                                                            , type_models = type_models
+                                                            , distribution_restrictions = distribution_restrictions)
+
